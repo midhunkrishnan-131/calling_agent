@@ -1,0 +1,35 @@
+services:
+  diya-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: diya-ai-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8012:8012"
+    environment:
+      APP_NAME: diya-backend
+      APP_ENV: development
+      DEBUG: "false"
+      LOG_LEVEL: INFO
+      STORAGE_BACKEND: sqlite
+      SQLITE_DB_PATH: /app/backend/data/diya_local.db
+      AI_PROVIDER: mock
+      COOKIE_SECURE: "false"
+    volumes:
+      - diya_sqlite_data:/app/backend/data
+    networks:
+      - diya_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8012/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  diya_sqlite_data:
+
+networks:
+  diya_internal:
+    driver: bridge

@@ -1,0 +1,46 @@
+name: Diya AI 2.0 CI
+
+on:
+  push:
+    branches: ["main", "dev/*"]
+  pull_request:
+    branches: ["main", "dev/*"]
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: development
+      STORAGE_BACKEND: sqlite
+      AI_PROVIDER: mock
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Python syntax & dependency consistency check
+        working-directory: backend
+        run: |
+          python -m compileall -q app
+          pip check
+
+      - name: Run pytest (offline mock mode, excluding browser E2E)
+        working-directory: backend
+        run: |
+          pytest -v --ignore=tests/test_playwright_e2e.py --ignore=tests/test_stage7f1_frontend_qa.py --ignore=tests/test_stage7g_browser_e2e.py
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config -q
+
+      - name: Build Docker image (no push, no deploy)
+        run: docker build -t diya-backend:ci-check .

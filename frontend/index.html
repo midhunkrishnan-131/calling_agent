@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diya AI 2.0 — Admin Control Centre</title>
+  <meta name="theme-color" content="#0b241f" />
+  <link rel="icon" type="image/svg+xml" href="./img/lamp.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <img class="brand-badge" src="./img/lamp.svg" alt="" />
+        <div>
+          <div class="brand-title">Diya AI 2.0</div>
+          <div class="brand-sub">Reach Us OS Control Centre</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-page="overview">Overview</button>
+        <div class="nav-group" id="navCallsGroup" style="display:none;">Calls</div>
+        <button class="nav-btn" data-page="calls" id="navCallsBtn" style="display:none;">Calls &amp; Recordings</button>
+        <button class="nav-btn" data-page="leads" id="navLeadsBtn" style="display:none;">Interested Leads <span class="nav-count lead-count" id="leadNavCount" style="display:none;"></span></button>
+        <div class="nav-group">Teach Diya</div>
+        <button class="nav-btn" data-page="knowledge">Knowledge Base</button>
+        <button class="nav-btn" data-page="faqs">FAQ Manager</button>
+        <button class="nav-btn" data-page="prompts">Prompt Manager</button>
+        <div class="nav-group">Test</div>
+        <button class="nav-btn" data-page="testing">Conversation Testing</button>
+        <button class="nav-btn" data-page="voice">Voice Simulation</button>
+        <button class="nav-btn" data-page="evaluation">Quality &amp; Evaluation</button>
+        <div class="nav-group">Operate</div>
+        <button class="nav-btn" data-page="monitoring">Monitoring</button>
+        <button class="nav-btn" data-page="errors" id="navErrorsBtn" style="display:none;">Error Logs <span class="nav-count" id="errorNavCount" style="display:none;"></span></button>
+        <button class="nav-btn" data-page="accounts" id="navAccountsBtn" style="display:none;">Accounts &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        Local Development Mode<br />
+        No live DB or telephony connected
+      </div>
+    </aside>
+    <div class="nav-backdrop" id="navBackdrop"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-controls="sidebar" aria-expanded="false">&#9776;</button>
+          <h1 class="page-title" id="topbarTitle">Dashboard Overview</h1>
+        </div>
+        <div class="btn-row">
+          <span class="env-pill" id="providerPill">Provider: loading...</span>
+          <span class="badge badge-primary" id="userRoleBadge" style="display:none;"></span>
+          <button class="btn btn-secondary btn-sm" id="refreshAllBtn">Refresh</button>
+          <button class="btn btn-secondary btn-sm" id="logoutBtn" style="display:none;">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="alert alert-error" id="globalError" role="alert"></div>
+        <div class="alert alert-success" id="globalSuccess" role="status"></div>
+
+        <section class="page" id="page-calls">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Call someone</h2>
+              <span class="badge badge-muted" id="callingBadge">Checking</span>
+            </div>
+            <p class="stat-sub" id="callSetupHelp"></p>
+            <form id="dialForm">
+              <div class="form-grid">
+                <div class="form-group"><label for="dialPhone">Phone number</label><input type="text" id="dialPhone" maxlength="30" inputmode="tel" required /></div>
+                <div class="form-group"><label for="dialName">Name (optional)</label><input type="text" id="dialName" maxlength="100" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary" id="dialBtn" disabled>Call with Diya</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Add an old call by hand</h2>
+            </div>
+            <form id="addCallForm">
+              <div class="form-grid">
+                <div class="form-group"><label for="callPhone">Phone number</label><input type="text" id="callPhone" name="phone" maxlength="30" inputmode="tel" required /></div>
+                <div class="form-group"><label for="callName">Name (optional)</label><input type="text" id="callName" name="contact_name" maxlength="100" /></div>
+                <div class="form-group"><label for="callDirection">Direction</label><select id="callDirection" name="direction"><option value="outgoing">Diya or staff called them</option><option value="incoming">They called us</option></select></div>
+                <div class="form-group"><label for="callLead">Lead status</label><select id="callLead" name="lead_status"><option value="">Not marked</option><option value="interested">Interested</option><option value="follow_up">Follow up</option><option value="converted">Joined</option><option value="not_interested">Not interested</option></select></div>
+                <div class="form-group full"><label for="callRecording">Recording (MP3, WAV, M4A, OGG or WEBM, up to 25 MB)</label><input type="file" id="callRecording" name="recording" accept=".mp3,.wav,.m4a,.ogg,.webm" /></div>
+                <div class="form-group full"><label for="callNotes">Notes (optional)</label><input type="text" id="callNotes" name="notes" maxlength="2000" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Add call</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">All calls</h2>
+              <button type="button" class="btn btn-secondary btn-sm" id="syncCallsBtn" disabled>Fetch new calls</button>
+              <input type="text" id="callSearch" placeholder="Search name or phone" aria-label="Search calls" style="width: 240px;" />
+            </div>
+            <div id="callsContainer"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-leads">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Interested people</h2>
+              <button type="button" class="btn btn-secondary btn-sm" id="exportLeadsBtn" disabled>Download for Excel</button>
+            </div>
+            <div id="leadsContainer"></div>
+          </div>
+        </section>
+
+        <!-- PAGE 1: OVERVIEW -->
+        <section class="page active" id="page-overview">
+          <div class="grid-4" id="overviewStats">
+            <div class="card">
+              <div class="stat-label">Knowledge Documents</div>
+              <div class="stat-value" id="statDocs">-</div>
+              <div class="stat-sub">Uploaded PDF, DOCX, TXT &amp; FAQ docs</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Total FAQs</div>
+              <div class="stat-value" id="statFaqs">-</div>
+              <div class="stat-sub">Manual Q&amp;A entries</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Published Knowledge</div>
+              <div class="stat-value" id="statPublished">-</div>
+              <div class="stat-sub">Active in RAG retrieval</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Backend Health</div>
+              <div class="stat-value" id="statHealth">-</div>
+              <div class="stat-sub" id="statProviderSub">Checking status...</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">System &amp; Processing Status</h2>
+                <span class="badge badge-warning">Local Dev Mode</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <tbody>
+                    <tr><th>Backend Service</th><td id="sysService">-</td></tr>
+                    <tr><th>AI Provider</th><td id="sysProvider">-</td></tr>
+                    <tr><th>Knowledge Storage</th><td id="sysStorage">-</td></tr>
+                    <tr><th>Knowledge Processing</th><td id="sysKnowledgeStatus">Ready (PDF, DOCX, TXT, FAQ)</td></tr>
+                    <tr><th>Telephony</th><td>Not connected (mock only)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Recent Knowledge Activity</h2>
+              </div>
+              <div id="recentActivityList" class="empty-state">Loading recent activity...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 2: KNOWLEDGE MANAGEMENT -->
+        <section class="page" id="page-knowledge">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Upload Knowledge Document</h2>
+              <span class="badge badge-muted">PDF, DOCX, TXT (max 5 MB)</span>
+            </div>
+            <form id="uploadDocForm" class="form-grid">
+              <div class="form-group">
+                <label for="docFile">Document File *</label>
+                <input type="file" id="docFile" accept=".pdf,.docx,.txt" required />
+              </div>
+              <div class="form-group">
+                <label for="docTitle">Title (optional)</label>
+                <input type="text" id="docTitle" placeholder="e.g., Company Onboarding Guide" />
+              </div>
+              <div class="form-group">
+                <label for="docCategory">Category</label>
+                <input type="text" id="docCategory" value="general" />
+              </div>
+              <div class="form-group">
+                <label for="docTags">Tags (comma-separated)</label>
+                <input type="text" id="docTags" placeholder="onboarding, policy" />
+              </div>
+              <div class="form-group full">
+                <label><input type="checkbox" id="docPublished" checked /> Publish immediately for RAG retrieval</label>
+              </div>
+              <div class="form-group full">
+                <button type="submit" class="btn btn-primary" id="uploadDocBtn">Upload &amp; Process Document</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Knowledge Documents</h2>
+              <div class="btn-row">
+                <input type="text" id="docSearchInput" placeholder="Search documents..." style="width: 220px;" />
+              </div>
+            </div>
+            <div id="documentsContainer" class="empty-state">Loading documents...</div>
+          </div>
+        </section>
+
+        <!-- PAGE 3: FAQ MANAGEMENT -->
+        <section class="page" id="page-faqs">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Create Manual FAQ</h2>
+            </div>
+            <form id="createFaqForm" class="form-grid">
+              <div class="form-group full">
+                <label for="faqQuestion">Question *</label>
+                <input type="text" id="faqQuestion" placeholder="e.g., What are your support hours?" required />
+              </div>
+              <div class="form-group full">
+                <label for="faqAnswer">Answer *</label>
+                <textarea id="faqAnswer" placeholder="Provide a clear, verified answer..." required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="faqCategory">Category</label>
+                <input type="text" id="faqCategory" value="general" />
+              </div>
+              <div class="form-group">
+                <label for="faqTags">Tags (comma-separated)</label>
+                <input type="text" id="faqTags" placeholder="support, hours" />
+              </div>
+              <div class="form-group full">
+                <label><input type="checkbox" id="faqPublished" checked /> Publish immediately</label>
+              </div>
+              <div class="form-group full">
+                <button type="submit" class="btn btn-primary" id="createFaqBtn">Create FAQ</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">FAQ Library</h2>
+              <input type="text" id="faqSearchInput" placeholder="Search FAQs..." style="width: 220px;" />
+            </div>
+            <div id="faqsContainer" class="empty-state">Loading FAQs...</div>
+          </div>
+        </section>
+
+        <!-- PAGE 4: PROMPT MANAGER -->
+        <section class="page" id="page-prompts">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Diya System Prompt Editor</h2>
+                <span class="badge badge-muted">No secrets stored</span>
+              </div>
+              <form id="promptForm">
+                <div class="form-group">
+                  <label for="promptIdentity">System Identity *</label>
+                  <textarea id="promptIdentity" required></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="promptBusiness">Business Information *</label>
+                  <textarea id="promptBusiness" required></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="promptRules">Communication Guidelines *</label>
+                  <textarea id="promptRules" required></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="promptLanguage">Language Instructions *</label>
+                  <textarea id="promptLanguage" required></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="promptTone">Response Tone *</label>
+                  <textarea id="promptTone" required></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="promptSafety">Safety Instructions *</label>
+                  <textarea id="promptSafety" required></textarea>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-secondary" id="previewPromptBtn">Preview Prompt</button>
+                  <button type="submit" class="btn btn-primary" id="savePromptBtn">Save Prompts</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Rendered System Prompt Preview</h2>
+              </div>
+              <div class="preview-box" id="promptPreviewBox">Loading prompt preview...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 5: CONVERSATION TESTING -->
+        <section class="page" id="page-testing">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Test Conversation</h2>
+                <div class="btn-row">
+                  <input type="text" id="chatSessionId" value="admin-test-001" style="width: 160px;" aria-label="Session ID" />
+                  <button type="button" class="btn btn-secondary btn-sm" id="loadHistoryBtn">Load History</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="resetSessionBtn">Reset Session</button>
+                </div>
+              </div>
+
+              <div class="chat-log" id="chatLog">
+                <div class="empty-state">Send a test message to start a conversation with Diya.</div>
+              </div>
+
+              <form id="chatForm" class="btn-row">
+                <input type="text" id="chatInput" placeholder="Ask Diya a question..." style="flex: 1;" required />
+                <button type="submit" class="btn btn-primary" id="sendChatBtn">Send</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Retrieved Knowledge Sources</h2>
+                <span class="badge badge-muted" id="groundedBadge">Not queried yet</span>
+              </div>
+              <div id="retrievedSourcesBox" class="empty-state">
+                Sources retrieved by the RAG engine for the latest message will appear here.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 6: QUALITY & EVALUATION -->
+        <section class="page" id="page-evaluation">
+          <div class="grid-4">
+            <div class="card">
+              <div class="stat-label">Test Cases</div>
+              <div class="stat-value" id="evalTotalCases">-</div>
+              <div class="stat-sub">Latest evaluation run</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Passed / Failed</div>
+              <div class="stat-value" id="evalPassFail">-</div>
+              <div class="stat-sub" id="evalAccuracySub">Heuristic accuracy: -</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Retrieval Score</div>
+              <div class="stat-value" id="evalRetrievalScore">-</div>
+              <div class="stat-sub">Automated heuristic (not human review)</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Unanswered Questions</div>
+              <div class="stat-value" id="evalUnansweredCount">-</div>
+              <div class="stat-sub">Missing-knowledge fallbacks</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Evaluation Runs &amp; Regression Testing</h2>
+              <div class="btn-row">
+                <select id="evalDatasetSelect" aria-label="Evaluation Dataset" style="width: 240px;"></select>
+                <button type="button" class="btn btn-primary" id="runEvalBtn">Run Evaluation</button>
+              </div>
+            </div>
+            <div id="evalRunsContainer" class="empty-state">No evaluation runs yet. Click "Run Evaluation" to execute the dataset.</div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Failed Test Cases</h2>
+                <span class="badge badge-muted" id="evalInspectedRunBadge">Latest run</span>
+              </div>
+              <div id="evalFailedContainer" class="empty-state">Run an evaluation to inspect failed test cases.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Unanswered Questions</h2>
+              </div>
+              <div id="unansweredContainer" class="empty-state">No unanswered questions recorded yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 7: ACCOUNTS & AUDIT (OWNER ONLY) -->
+        <section class="page" id="page-accounts">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Create Local Account</h2>
+                <span class="badge badge-primary">Owner Only</span>
+              </div>
+              <form id="createAccountForm">
+                <div class="form-group">
+                  <label for="acctUsername">Username *</label>
+                  <input type="text" id="acctUsername" required />
+                </div>
+                <div class="form-group">
+                  <label for="acctEmail">Email *</label>
+                  <input type="text" id="acctEmail" required />
+                </div>
+                <div class="form-group">
+                  <label for="acctPassword">Password (min 8 chars) *</label>
+                  <input type="password" id="acctPassword" required style="width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px;" />
+                </div>
+                <div class="form-group">
+                  <label for="acctRole">Role</label>
+                  <select id="acctRole">
+                    <option value="admin">Admin</option>
+                    <option value="viewer">Viewer</option>
+                    <option value="owner">Owner</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary" id="createAccountBtn">Create Account</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Local Accounts</h2>
+              </div>
+              <div id="accountsContainer" class="empty-state">Loading accounts...</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Authentication &amp; Authorization Audit Logs</h2>
+            </div>
+            <div id="auditLogsContainer" class="empty-state">Loading audit logs...</div>
+          </div>
+        </section>
+
+        <!-- PAGE 8: VOICE SIMULATION (STAGE 7F LOCAL MOCK) -->
+        <section class="page" id="page-voice">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Voice Call Simulator</h2>
+                <span class="badge badge-warning">Local Simulation Only</span>
+              </div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group">
+                  <label for="voiceDirection">Direction</label>
+                  <select id="voiceDirection">
+                    <option value="outgoing">Outgoing Call</option>
+                    <option value="incoming">Incoming Call</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="voiceLanguage">Language</label>
+                  <select id="voiceLanguage">
+                    <option value="en">English (en)</option>
+                    <option value="ml">Malayalam (ml)</option>
+                    <option value="manglish">Manglish (manglish)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group">
+                  <label for="voiceStartScenario">Start Scenario</label>
+                  <select id="voiceStartScenario">
+                    <option value="answered">Answered</option>
+                    <option value="no_answer">No Answer</option>
+                    <option value="busy">Busy</option>
+                    <option value="connection_failed">Connection Failed</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Active Session</label>
+                  <div style="padding:8px 0; font-size:13px;" id="voiceActiveSessionId">None</div>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" id="voiceCreateBtn">Create Simulation</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="voiceStartBtn">Start Call</button>
+                <button type="button" class="btn btn-danger btn-sm" id="voiceHangupBtn">Hang Up</button>
+              </div>
+
+              <hr style="margin:16px 0; border:0; border-top:1px solid var(--border);" />
+
+              <div class="form-group">
+                <label for="voicePresetUtterance">Predefined Utterances</label>
+                <select id="voicePresetUtterance">
+                  <option value="">-- Select a preset or type below --</option>
+                  <option value="What are your customer support hours?">EN: Support hours</option>
+                  <option value="What is your refund policy?">EN: Refund policy</option>
+                  <option value="നിങ്ങളുടെ സഹായം എപ്പോൾ ലഭിക്കും?">ML: Support hours (Malayalam)</option>
+                  <option value="Ningalude support hours enthaanu?">Manglish: Support hours</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="voiceUtteranceInput">User Utterance</label>
+                <input type="text" id="voiceUtteranceInput" placeholder="Enter simulated speech text..." />
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" id="voiceSendUtteranceBtn">Send Utterance</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="voiceSilenceBtn">Simulate Silence</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="voiceInterruptBtn">Simulate Interrupt</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Call State &amp; Outcome</h2>
+                <span class="badge badge-primary" id="voiceStateBadge">IDLE</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <tbody>
+                    <tr><th>Session ID</th><td id="voiceMetaSession">-</td></tr>
+                    <tr><th>Direction / Language</th><td id="voiceMetaDirLang">-</td></tr>
+                    <tr><th>Outcome</th><td id="voiceMetaOutcome">-</td></tr>
+                    <tr><th>Turns / Interrupts / Silence</th><td id="voiceMetaCounts">0 / 0 / 0</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h3 style="font-size:14px; margin:14px 0 8px;">Voice Transcript</h3>
+              <div id="voiceTranscriptContainer" class="empty-state">Create and start a simulation to view transcript.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Voice Event Timeline</h2>
+            </div>
+            <div id="voiceEventsContainer" class="empty-state">No voice events yet.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Persisted Voice Simulations</h2>
+              <button type="button" class="btn btn-secondary btn-sm" id="voiceRefreshListBtn">Refresh List</button>
+            </div>
+            <div id="voiceSimulationsList" class="empty-state">No saved simulations yet.</div>
+          </div>
+        </section>
+
+        <!-- PAGE 9: MONITORING (STAGE 7H LOCAL OBSERVABILITY) -->
+        <section class="page" id="page-monitoring">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <h2 class="card-title">System Alerts &amp; Provider Mode</h2>
+              <div class="btn-row">
+                <span class="badge badge-warning" id="monProviderBadge">Provider: loading...</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="refreshMonitoringBtn">Refresh Metrics</button>
+              </div>
+            </div>
+            <div id="monitoringAlertsBox" class="empty-state">No active alerts.</div>
+          </div>
+
+          <div class="grid-4">
+            <div class="card">
+              <div class="stat-label">API Requests</div>
+              <div class="stat-value" id="monApiReqs">-</div>
+              <div class="stat-sub" id="monApiErrRate">Error rate: -</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">API Latency (Avg / p95)</div>
+              <div class="stat-value" id="monApiLat">-</div>
+              <div class="stat-sub">Milliseconds across endpoints</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">AI &amp; RAG Latency</div>
+              <div class="stat-value" id="monAiRagLat">-</div>
+              <div class="stat-sub" id="monProviderLabel">Mock / Local only</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">CPU &amp; Memory</div>
+              <div class="stat-value" id="monCpuMem">-</div>
+              <div class="stat-sub" id="monDbInfo">SQLite: -</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Voice Simulation Telemetry</h2>
+                <span class="badge badge-warning">Simulated Only</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <tbody>
+                    <tr><th>Sessions Created</th><td id="monVoiceCreated">0</td></tr>
+                    <tr><th>Completed / Failed</th><td id="monVoiceCompFail">0 / 0</td></tr>
+                    <tr><th>Interruptions / Silences</th><td id="monVoiceIntSil">0 / 0</td></tr>
+                    <tr><th>Avg Engine Latency</th><td id="monVoiceLat">0 ms</td></tr>
+                    <tr><th>Backup &amp; Memory Status</th><td id="monRecoveryStatus">-</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Recent Safe Error Events</h2>
+              </div>
+              <div id="monitoringErrorsContainer" class="empty-state">No recent errors recorded.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE 10: ERROR LOGS -->
+        <section class="page" id="page-errors">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">All Errors</h2>
+              <div class="btn-row">
+                <label><input type="checkbox" id="errorAutoRefresh" checked /> Auto refresh</label>
+                <button type="button" class="btn btn-secondary btn-sm" id="refreshErrorsBtn">Refresh</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="downloadErrorsBtn">Download</button>
+                <button type="button" class="btn btn-danger btn-sm" id="clearErrorsBtn" style="display:none;">Clear</button>
+              </div>
+            </div>
+            <div class="btn-row error-filters">
+              <select id="errorLevelFilter" aria-label="Filter by level">
+                <option value="">All levels</option>
+                <option value="error">Errors</option>
+                <option value="warning">Warnings</option>
+              </select>
+              <select id="errorSourceFilter" aria-label="Filter by source">
+                <option value="">All sources</option>
+                <option value="server">Server</option>
+                <option value="request">Failed requests</option>
+                <option value="browser">Browser</option>
+              </select>
+              <input type="text" id="errorSearch" placeholder="Search code, path, message..." aria-label="Search errors" />
+            </div>
+            <p class="stat-sub"><span id="errorLogSummary"></span> · <span id="errorLogStatus"></span> · Click a row for full details.</p>
+            <div id="errorLogBox" class="empty-state">No errors recorded.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Login Modal (shown when unauthenticated) -->
+  <div class="modal-backdrop" id="loginBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <img class="login-mark" src="./img/lamp.svg" alt="" />
+      <h3 class="modal-title">Sign in to Diya</h3>
+      <p class="login-intro">Use your admin account for the control centre.</p>
+      <div class="alert alert-error" id="loginError" role="alert"></div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%;">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation / Detail / Edit Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 class="modal-title" id="modalTitle">Confirm Action</h3>
+      <div id="modalBody"></div>
+      <div class="btn-row" style="justify-content: flex-end; margin-top: 16px;" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/responsive.js"></script>
+</body>
+</html>
