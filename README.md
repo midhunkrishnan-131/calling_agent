@@ -1,6 +1,8 @@
 # Diya AI 2.0 (calling_agent)
 
-Diya is an AI calling agent backend with an admin dashboard. It answers callers from a knowledge base you upload, logs calls and leads, and measures answer quality. It runs fully offline by default (mock AI provider and SQLite), and can switch to Sarvam AI for chat and outbound calling, and to Supabase for storage.
+Diya is an AI calling agent backend with an admin dashboard. It answers callers from a knowledge base you upload, logs calls and leads, and measures answer quality. After installing the dependencies, it can run locally without AI API credentials (mock AI provider and SQLite), and can switch to Sarvam AI for chat and outbound calling, and to Supabase for storage.
+
+[Features](#features) · [Quick Start](#quick-start-windows-powershell) · [Docker](#docker) · [Environment Variables](#environment-variables) · [Tests](#tests) · [Documentation](#documentation)
 
 ---
 
@@ -62,11 +64,30 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 ### Docker
 
+From the repository root, with Docker running:
+
 ```bash
 docker compose up -d --build
+docker compose ps
 ```
 
-This runs the backend in mock and SQLite mode on http://127.0.0.1:8012, with the database in a named volume.
+On a new installation, create the first owner inside the running container. The command prompts for a password rather than including it on the command line:
+
+```bash
+docker compose exec diya-backend python -m app.auth.bootstrap --username owner --email owner@local.dev
+```
+
+Sign in using the username and password you chose.
+
+- Dashboard: [http://127.0.0.1:8012/dashboard/](http://127.0.0.1:8012/dashboard/)
+- Interactive API docs: [http://127.0.0.1:8012/docs](http://127.0.0.1:8012/docs)
+- Health check: [http://127.0.0.1:8012/health](http://127.0.0.1:8012/health)
+
+The Compose configuration binds the service to the local machine, uses mock AI and SQLite, and persists the database in the `diya_sqlite_data` named volume. `docker compose down` stops the service without removing that volume; avoid `docker compose down -v` unless you intend to delete the stored data.
+
+### Local mode and live services
+
+The default setup is for development and testing. Mock responses and simulated voice behavior are not evidence of a real phone call or live model inference. Sarvam outbound calling is disabled by default; enabling live calling requires the appropriate provider configuration and may incur charges. Local hashing embeddings also have limited semantic matching, and the in-process login rate limiter is not shared across workers. See [local known issues](docs/LOCAL_KNOWN_ISSUES.md) for details.
 
 ---
 
@@ -97,7 +118,7 @@ cd backend
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-CI runs the same suite in offline mock mode and skips the browser end-to-end tests (`test_playwright_e2e.py`, `test_stage7f1_frontend_qa.py`, `test_stage7g_browser_e2e.py`).
+CI runs the backend suite in offline mock mode and skips the browser end-to-end tests (`test_playwright_e2e.py`, `test_stage7f1_frontend_qa.py`, `test_stage7g_browser_e2e.py`).
 
 ---
 
